@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mogappair Travel Guide - Voice Assistant</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #fff5eb 0%, #ffe4e1 50%, #ffeaa7 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ea580c 0%, #dc2626 100%);
+            color: white;
+            padding: 24px 0;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .header-content i {
+            font-size: 32px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .header p {
+            color: #fed7aa;
+            font-size: 14px;
+        }
+
+        .main-content {
+            padding: 32px 0;
+        }
+
+        .voice-section {
+            background: white;
+            border-radius: 16px;
+            padding: 48px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            margin-bottom: 24px;
+        }
+
+        .mic-button {
+            width: 128px;
+            height: 128px;
+            border-radius: 50%;
+            border: none;
+            background: #ea580c;
+            color: white;
+            font-size: 64px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(234, 88, 12, 0.3);
+        }
+
+        .mic-button:hover {
+            transform: scale(1.05);
+            background: #c2410c;
+        }
+
+        .mic-button.listening {
+            background: #dc2626;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+            }
+            50% {
+                box-shadow: 0 4px 25px rgba(220, 38, 38, 0.6);
+            }
+        }
+
+        .mic-status {
+            margin-top: 16px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .transcript-box {
+            margin-top: 24px;
+            padding: 16px;
+            background: #fff7ed;
+            border-radius: 12px;
+            text-align: left;
+        }
+
+        .transcript-label {
+            font-size: 14px;
+            color: #6b7280;
+            margin-bottom: 8px;
+        }
+
+        .transcript-text {
+            color: #1f2937;
+            font-weight: 500;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .action-btn {
+            background: white;
+            border: none;
+            border-radius: 12px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .action-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.15);
+            background: #fff7ed;
+        }
+
+        .action-btn i {
+            font-size: 32px;
+            color: #ea580c;
+        }
+
+        .action-btn span {
+            font-size: 14px;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .loading-indicator {
+            background: white;
+            border-radius: 16px;
+            padding: 48px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            margin-bottom: 24px;
+        }
+
+        .spinner {
+            width: 48px;
+            height: 48px;
+            border: 4px solid #fed7aa;
+            border-top-color: #ea580c;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .response-section {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            margin-bottom: 24px;
+        }
+
+        .response-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .response-header h2 {
+            font-size: 20px;
+            color: #1f2937;
+        }
+
+        .speak-button {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            background: #ea580c;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .speak-button:hover {
+            background: #c2410c;
+        }
+
+        .stop-button {
+            background: #dc2626;
+        }
+
+        .stop-button:hover {
+            background: #b91c1c;
+        }
+
+        .response-text {
+            line-height: 1.8;
+            color: #374151;
+            font-size: 16px;
+        }
+
+        .recommendations-section {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .recommendations-section h2 {
+            font-size: 20px;
+            color: #1f2937;
+            margin-bottom: 24px;
+        }
+
+        .recommendations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .recommendation-card {
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .recommendation-card:hover {
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .recommendation-card h3 {
+            font-size: 18px;
+            color: #1f2937;
+            margin-bottom: 12px;
+        }
+
+        .recommendation-info {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .recommendation-info p {
+            font-size: 14px;
+            color: #6b7280;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .recommendation-info i {
+            color: #ea580c;
+            width: 16px;
+        }
+
+        .rating {
+            color: #fbbf24 !important;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 32px 0;
+            color: #6b7280;
+        }
+
+        .footer p {
+            margin: 8px 0;
+            font-size: 14px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .browser-warning {
+            background: #fef3c7;
+            border: 2px solid #f59e0b;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .browser-warning i {
+            color: #f59e0b;
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 22px;
+            }
+            
+            .mic-button {
+                width: 96px;
+                height: 96px;
+                font-size: 48px;
+            }
+            
+            .quick-actions {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .recommendations-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .voice-section {
+                padding: 32px 20px;
+            }
+
+            .response-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <i class="fas fa-compass"></i>
+                <div>
+                    <h1>Mogappair Travel Guide</h1>
+                    <p>Your AI-powered voice assistant for exploring Mogappair, Chennai</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="container">
+            <div id="browserWarning" class="browser-warning hidden">
+                <i class="fas fa-exclamation-triangle"></i>
+                <p><strong>Browser not supported!</strong> Please use Chrome or Edge for voice recognition.</p>
+            </div>
+
+            <section class="voice-section">
+                <button id="micButton" class="mic-button">
+                    <i class="fas fa-microphone"></i>
+                </button>
+                <p id="micStatus" class="mic-status">Tap to speak</p>
+                
+                <div id="transcriptBox" class="transcript-box hidden">
+                    <p class="transcript-label">You said:</p>
+                    <p id="transcriptText" class="transcript-text"></p>
+                </div>
+            </section>
+
+            <section class="quick-actions">
+                <button class="action-btn" data-query="restaurants">
+                    <i class="fas fa-utensils"></i>
+                    <span>Restaurants</span>
+                </button>
+                <button class="action-btn" data-query="cafes">
+                    <i class="fas fa-coffee"></i>
+                    <span>Cafes</span>
+                </button>
+                <button class="action-btn" data-query="hotels">
+                    <i class="fas fa-hotel"></i>
+                    <span>Hotels</span>
+                </button>
+                <button class="action-btn" data-query="attractions">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>Attractions</span>
+                </button>
+                <button class="action-btn" data-query="transport">
+                    <i class="fas fa-car"></i>
+                    <span>Transport</span>
+                </button>
+                <button class="action-btn" data-query="shopping">
+                    <i class="fas fa-shopping-bag"></i>
+                    <span>Shopping</span>
+                </button>
+            </section>
+
+            <div id="loadingIndicator" class="loading-indicator hidden">
+                <div class="spinner"></div>
+                <p>Processing your query...</p>
+            </div>
+
+            <section id="responseSection" class="response-section hidden">
+                <div class="response-header">
+                    <h2>Response</h2>
+                    <div>
+                        <button id="speakButton" class="speak-button">
+                            <i class="fas fa-volume-up"></i>
+                            <span>Replay</span>
+                        </button>
+                        <button id="stopButton" class="speak-button stop-button hidden">
+                            <i class="fas fa-volume-mute"></i>
+                            <span>Stop</span>
+                        </button>
+                    </div>
+                </div>
+                <p id="responseText" class="response-text"></p>
+            </section>
+
+            <section id="recommendationsSection" class="recommendations-section hidden">
+                <h2>Recommendations</h2>
+                <div id="recommendationsGrid" class="recommendations-grid"></div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>🎤 Voice-enabled • 🗺️ Local insights • 🌟 Curated recommendations</p>
+        <p>Powered by Web Speech API</p>
+    </footer>
+
+    <script>
+        let isListening = false;
+        let isSpeaking = false;
+        let recognition = null;
+        let synthesis = window.speechSynthesis;
+        let currentUtterance = null;
+
+        const micButton = document.getElementById('micButton');
+        const micStatus = document.getElementById('micStatus');
+        const transcriptBox = document.getElementById('transcriptBox');
+        const transcriptText = document.getElementById('transcriptText');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const responseSection = document.getElementById('responseSection');
+        const responseText = document.getElementById('responseText');
+        const speakButton = document.getElementById('speakButton');
+        const stopButton = document.getElementById('stopButton');
+        const recommendationsSection = document.getElementById('recommendationsSection');
+        const recommendationsGrid = document.getElementById('recommendationsGrid');
+        const actionButtons = document.querySelectorAll('.action-btn');
+        const browserWarning = document.getElementById('browserWarning');
+
+        const knowledgeBase = {
+            restaurants: {
+                response: "Here are some popular dining options in Mogappair. I recommend checking out family restaurants on Anna Salai Main Road and local eateries near Mogappair East Park. Many offer South Indian, North Indian, and Chinese cuisines with excellent taste and reasonable prices.",
+                recommendations: [
+                    { name: 'Saravana Bhavan', type: 'South Indian', location: 'Mogappair West', rating: 4.5, address: 'Anna Salai Road' },
+                    { name: 'Paradise Biryani', type: 'Biryani', location: 'Mogappair Main Road', rating: 4.3, address: 'Near Bus Stand' },
+                    { name: 'Anjappar Chettinad', type: 'Chettinad Cuisine', location: 'Near Bus Stop', rating: 4.4, address: 'Main Junction' },
+                    { name: 'A2B Adyar Ananda Bhavan', type: 'Vegetarian', location: 'Mogappair East', rating: 4.6, address: 'East Main Road' }
+                ]
+            },
+            cafes: {
+                response: "Mogappair has several cozy cafes perfect for relaxation and casual meetings. Look for cafes near the main road offering filter coffee, snacks, and modern beverages. These spots are popular among students and professionals.",
+                recommendations: [
+                    { name: 'Cafe Coffee Day', type: 'Cafe Chain', location: 'Mogappair Main Road', rating: 4.1, address: 'Opposite Metro Station' },
+                    { name: 'Chai Kings', type: 'Tea & Snacks', location: 'Mogappair Junction', rating: 4.2, address: 'Main Junction' },
+                    { name: 'Brew Room', type: 'Modern Cafe', location: 'Near Metro', rating: 4.3, address: 'Metro Plaza' }
+                ]
+            },
+            hotels: {
+                response: "For accommodation in Mogappair, you'll find several budget and mid-range options. Treebo and FabHotel offer comfortable stays with modern amenities near major transport hubs. Perfect for both business and leisure travelers.",
+                recommendations: [
+                    { name: 'Treebo Trend Ambattur', type: 'Budget Hotel', location: 'Mogappair', rating: 4.0, address: 'Near Ambattur Estate' },
+                    { name: 'FabHotel Prime', type: 'Mid-range Hotel', location: 'Near Metro', rating: 4.1, address: 'Metro Area' },
+                    { name: 'Hotel Saravana', type: 'Economy Stay', location: 'Bus Stand Area', rating: 3.9, address: 'Main Bus Stand' }
+                ]
+            },
+            attractions: {
+                response: "Mogappair East Park is the most popular local attraction, perfect for families, morning walkers, and fitness enthusiasts. It's a great place for outdoor activities, jogging, and relaxation with well-maintained green spaces.",
+                recommendations: [
+                    { name: 'Mogappair East Park', type: 'Public Park', location: 'Mogappair East', rating: 4.3, address: 'East Main Road' },
+                    { name: "Children's Play Area", type: 'Recreation', location: 'Within Park', rating: 4.2, address: 'Inside East Park' },
+                    { name: 'Walking Track', type: 'Fitness', location: 'Park Premises', rating: 4.4, address: 'Around the Park' }
+                ]
+            },
+            transport: {
+                response: "Mogappair is well-connected by Chennai Metropolitan Transport Corporation buses. Auto rickshaws and app-based cabs like Ola and Uber are readily available. The nearest railway station is Ambattur, and Koyambedu Metro station is the closest metro access point.",
+                recommendations: [
+                    { name: 'CMBT Bus Services', type: 'Public Transport', location: 'Multiple Routes', rating: 4.0, address: 'All Major Stops' },
+                    { name: 'Metro Rail Access', type: 'Rapid Transit', location: 'Nearest: Koyambedu', rating: 4.5, address: '5 km away' },
+                    { name: 'Auto Rickshaw Stand', type: 'Local Transport', location: 'Main Junction', rating: 3.9, address: 'Bus Stand Area' },
+                    { name: 'Ambattur Railway Station', type: 'Train', location: 'Nearest Station', rating: 4.1, address: '3 km away' }
+                ]
+            },
+            shopping: {
+                response: "Mogappair offers various local shopping options including retail stores, vegetable markets, and convenience stores along the main roads. You'll find everything from groceries to clothing and electronics at affordable prices.",
+                recommendations: [
+                    { name: 'Mogappair Local Market', type: 'Local Market', location: 'Mogappair East', rating: 4.1, address: 'Market Street' },
+                    { name: 'Retail Shopping Complex', type: 'Multi-store', location: 'Main Road', rating: 3.9, address: 'Central Junction' },
+                    { name: 'Fresh Vegetable Market', type: 'Produce Market', location: 'Morning Market Area', rating: 4.2, address: 'Market Square' }
+                ]
+            },
+            entertainment: {
+                response: "For entertainment, you can visit nearby cinema halls in Ambattur and community centers in Mogappair. Cultural events and festivals are regularly organized at local venues, especially during traditional Tamil festivals.",
+                recommendations: [
+                    { name: 'PVR Cinemas', type: 'Movie Theater', location: 'Nearby Ambattur', rating: 4.4, address: 'Ambattur Mall' },
+                    { name: 'Community Center', type: 'Events & Programs', location: 'Mogappair', rating: 4.0, address: 'Community Hall' },
+                    { name: 'Cultural Events Venue', type: 'Programs', location: 'East Area', rating: 4.2, address: 'Main Hall' }
+                ]
+            }
+        };
+
+        function initSpeechRecognition() {
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                recognition = new SpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                recognition.lang = 'en-US';
+
+                recognition.onresult = (event) => {
+                    const transcript = event.results[0][0].transcript;
+                    handleTranscript(transcript);
+                };
+
+                recognition.onerror = (event) => {
+                    console.error('Speech recognition error:', event.error);
+                    stopListening();
+                    if (event.error === 'not-allowed') {
+                        alert('Microphone access denied. Please enable microphone permissions in your browser settings.');
+                    } else if (event.error === 'no-speech') {
+                        alert('No speech detected. Please try again.');
+                    }
+                };
+
+                recognition.onend = () => {
+                    stopListening();
+                };
+            } else {
+                browserWarning.classList.remove('hidden');
+                micButton.disabled = true;
+            }
+        }
+
+        function toggleListening() {
+            if (isListening) {
+                stopListening();
+            } else {
+                startListening();
+            }
+        }
+
+        function startListening() {
+            if (recognition) {
+                try {
+                    recognition.start();
+                    isListening = true;
+                    micButton.classList.add('listening');
+                    micStatus.textContent = 'Listening...';
+                } catch (e) {
+                    console.error('Error starting recognition:', e);
+                }
+            }
+        }
+
+        function stopListening() {
+            if (recognition) {
+                try {
+                    recognition.stop();
+                } catch (e) {
+                    console.error('Error stopping recognition:', e);
+                }
+            }
+            isListening = false;
+            micButton.classList.remove('listening');
+            micStatus.textContent = 'Tap to speak';
+        }
+
+        function handleTranscript(transcript) {
+            transcriptText.textContent = transcript;
+            transcriptBox.classList.remove('hidden');
+            processQuery(transcript);
+        }
+
+        function processQuery(query) {
+            showLoading();
+            hideResponse();
+            hideRecommendations();
+
+            setTimeout(() => {
+                const lowerQuery = query.toLowerCase();
+                let data = null;
+
+                if (lowerQuery.includes('restaurant') || lowerQuery.includes('food') || lowerQuery.includes('dining') || lowerQuery.includes('eat')) {
+                    data = knowledgeBase.restaurants;
+                } else if (lowerQuery.includes('cafe') || lowerQuery.includes('coffee') || lowerQuery.includes('tea')) {
+                    data = knowledgeBase.cafes;
+                } else if (lowerQuery.includes('hotel') || lowerQuery.includes('stay') || lowerQuery.includes('accommodation') || lowerQuery.includes('lodge')) {
+                    data = knowledgeBase.hotels;
+                } else if (lowerQuery.includes('park') || lowerQuery.includes('attraction') || lowerQuery.includes('visit') || lowerQuery.includes('place')) {
+                    data = knowledgeBase.attractions;
+                } else if (lowerQuery.includes('transport') || lowerQuery.includes('bus') || lowerQuery.includes('travel') || lowerQuery.includes('metro') || lowerQuery.includes('auto')) {
+                    data = knowledgeBase.transport;
+                } else if (lowerQuery.includes('shopping') || lowerQuery.includes('market') || lowerQuery.includes('shop') || lowerQuery.includes('buy')) {
+                    data = knowledgeBase.shopping;
+                } else if (lowerQuery.includes('entertainment') || lowerQuery.includes('movie') || lowerQuery.includes('cinema') || lowerQuery.includes('event')) {
+                    data = knowledgeBase.entertainment;
+                } else {
+                    data = {
+                        response: "Welcome to Mogappair, Chennai! I'm your AI travel guide. I can help you discover restaurants, cafes, hotels, parks, transport options, shopping areas, and entertainment venues. What would you like to explore today?",
+                        recommendations: []
+                    };
+                }
+
+                hideLoading();
+                displayResponse(data.response);
+                
+                if (data.recommendations && data.recommendations.length > 0) {
+                    displayRecommendations(data.recommendations);
+                }
+                
+                speakText(data.response);
+            }, 1000);
+        }
+
+        function displayResponse(text) {
+            responseText.textContent = text;
+            responseSection.classList.remove('hidden');
+        }
+
+        function displayRecommendations(recommendations) {
+            recommendationsGrid.innerHTML = '';
+            
+            recommendations.forEach(rec => {
+                const card = document.createElement('div');
+                card.className = 'recommendation-card';
+                card.innerHTML = `
+                    <h3>${rec.name}</h3>
+                    <div class="recommendation-info">
+                        <p><i class="fas fa-tag"></i><strong>Type:</strong> ${rec.type}</p>
+                        <p><i class="fas fa-map-marker-alt"></i><strong>Location:</strong> ${rec.location}</p>
+                        ${rec.rating ? `<p class="rating"><i class="fas fa-star"></i><strong>Rating:</strong> ${rec.rating}/5</p>` : ''}
+                        ${rec.address ? `<p><i class="fas fa-home"></i><strong>Address:</strong> ${rec.address}</p>` : ''}
+                    </div>
+                `;
+                recommendationsGrid.appendChild(card);
+            });
+            
+            recommendationsSection.classList.remove('hidden');
+        }
+
+        function speakText(text) {
+            stopSpeaking();
+            
+            if (!synthesis) {
+                console.error('Speech synthesis not supported');
+                return;
+            }
+
+            currentUtterance = new SpeechSynthesisUtterance(text);
+            currentUtterance.rate = 0.9;
+            currentUtterance.pitch = 1;
+            currentUtterance.volume = 1;
+            currentUtterance.lang = 'en-US';
+            
+            currentUtterance.onstart = () => {
+                isSpeaking = true;
+                speakButton.classList.add('hidden');
+                stopButton.classList.remove('hidden');
+            };
+            
+            currentUtterance.onend = () => {
+                isSpeaking = false;
+                stopButton.classList.add('hidden');
+                speakButton.classList.remove('hidden');
+            };
+
+            currentUtterance.onerror = (e) => {
+                console.error('Speech synthesis error:', e);
+                stopSpeaking();
+            };
+            
+            synthesis.speak(currentUtterance);
+        }
+
+        function stopSpeaking() {
+            if (synthesis) {
+                synthesis.cancel();
+            }
+            isSpeaking = false;
+            stopButton.classList.add('hidden');
+            speakButton.classList.remove('hidden');
+        }
+
+        function showLoading() {
+            loadingIndicator.classList.remove('hidden');
+        }
+
+        function hideLoading() {
+            loadingIndicator.classList.add('hidden');
+        }
+
+        function hideResponse() {
+            responseSection.classList.add('hidden');
+        }
+
+        function hideRecommendations() {
+            recommendationsSection.classList.add('hidden');
+        }
+
+        micButton.addEventListener('click', toggleListening);
+        speakButton.addEventListener('click', () => speakText(responseText.textContent));
+        stopButton.addEventListener('click', stopSpeaking);
+
+        actionButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const query = button.dataset.query;
+                transcriptText.textContent = query.charAt(0).toUpperCase() + query.slice(1);
+                transcriptBox.classList.remove('hidden');
+                processQuery(query);
+            });
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initSpeechRecognition();
+        });
+    </script>
+</body>
+</html>
